@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Love Ava</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: url('background.png') no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* ── PIN LOCK OVERLAY ── */
+        #pin-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 2, 5, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        #pin-overlay.fade-out {
+            animation: overlayFadeOut 0.9s ease forwards;
+        }
+
+        @keyframes overlayFadeOut {
+            to { opacity: 0; pointer-events: none; }
+        }
+
+        .pin-modal {
+            position: relative;
+            width: min(680px, 95vw);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,196,168,0.2);
+            animation: modalIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.85) translateY(30px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .pin-modal-bg {
+            position: absolute;
+            inset: 0;
+            background: url('background1.png') center center / cover no-repeat;
+            z-index: 0;
+        }
+
+        .pin-modal-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 2, 8, 0.58);
+        }
+
+        .pin-modal-inner {
+            position: relative;
+            z-index: 1;
+            padding: 36px 40px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .pin-left {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+            flex: 1;
+        }
+
+        .pin-right {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        /* header */
+        .pin-header { text-align: center; }
+
+        .pin-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.7rem;
+            color: #f5e6d8;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+        }
+
+        .pin-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 0.78rem;
+            color: rgba(212,196,168,0.75);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* divider */
+        .pin-divider {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .pin-divider-bar {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,196,168,0.35), transparent);
+        }
+        .pin-divider-dot {
+            width: 4px; height: 4px;
+            background: rgba(212,196,168,0.4);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* dots display */
+        .pin-dots {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .pin-dot {
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(212,196,168,0.5);
+            background: transparent;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .pin-dot.filled {
+            background: #d4c4a8;
+            border-color: #d4c4a8;
+            box-shadow: 0 0 10px rgba(212,196,168,0.6);
+        }
+
+        .pin-dot.error {
+            border-color: #e07070;
+            background: rgba(224,112,112,0.3);
+            animation: dotShake 0.4s ease;
+        }
+
+        @keyframes dotShake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* numpad */
+        .pin-numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 260px;
+        }
+
+        .pin-key {
+            aspect-ratio: 1.4;
+            border: 1px solid rgba(212,196,168,0.2);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.07);
+            color: #f5e6d8;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .pin-key:hover {
+            background: rgba(212,196,168,0.18);
+            border-color: rgba(212,196,168,0.45);
+            transform: scale(1.04);
+        }
+
+        .pin-key:active, .pin-key.pressed {
+            background: rgba(212,196,168,0.3);
+            transform: scale(0.96);
+        }
+
+        /* ripple */
+        .pin-key::after {
+            content: '';
+            position: absolute;
+            width: 60px; height: 60px;
+            background: rgba(212,196,168,0.25);
+            border-radius: 50%;
+            transform: scale(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pin-key.ripple::after {
+            animation: rippleAnim 0.4s ease-out;
+        }
+
+        @keyframes rippleAnim {
+            from { transform: scale(0); opacity: 1; }
+            to   { transform: scale(2.5); opacity: 0; }
+        }
+
+        .pin-key.delete-key {
+            font-size: 1.1rem;
+            color: rgba(212,196,168,0.7);
+        }
+
+        .pin-key.zero-key {
+            /* nothing special, just centered */
+        }
+
+        .pin-key.empty-key {
+            border: none;
+            background: transparent;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .pin-error-msg {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 0.8rem;
+            color: rgba(224,112,112,0.85);
+            letter-spacing: 1px;
+            min-height: 16px;
+            text-align: center;
+            transition: opacity 0.2s;
+        }
+
+        /* ── rest of the page (same as original) ── */
+
+        .bg-hearts {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.3);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50%       { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: 400px;
+        }
+
+        .top-image {
+            position: fixed;
+            top: 60px; left: 20px;
+            width: 630px;
+            height: auto;
+            transition: transform 0.3s ease;
+            z-index: 3;
+        }
+        .top-image:hover { transform: scale(1.02); }
+
+        .valentine-title {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 4;
+        }
+
+        .main-title {
+            font-family: 'Georgia', serif;
+            font-size: 3.5rem;
+            font-weight: 400;
+            color: #8b4513;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-family: 'Georgia', serif;
+            font-size: 1.5rem;
+            color: #a0522d;
+            font-style: italic;
+            opacity: 0.9;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .collage-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+            padding: 20px;
+        }
+
+        .photo-frame {
+            background: #faf8f3;
+            padding: 15px 15px 60px 15px;
+            box-shadow: 0 10px 30px rgba(139, 69, 19, 0.15);
+            transform: rotate(-2deg);
+            transition: all 0.3s ease;
+            position: relative;
+            border-radius: 2px;
+            border: 1px solid #d4c4a8;
+            animation: fadeInUp 0.8s ease-out backwards;
+        }
+        .photo-frame:nth-child(even) { transform: rotate(2deg); }
+        .photo-frame:nth-child(3n)   { transform: rotate(-1deg); }
+        .photo-frame:hover {
+            transform: rotate(0deg) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        .photo-frame img {
+            width: 100%; height: 250px;
+            object-fit: cover;
+            border-radius: 2px;
+            display: block;
+        }
+        .photo-caption {
+            position: absolute;
+            bottom: 15px; left: 15px; right: 15px;
+            text-align: center;
+            font-family: 'Brush Script MT', cursive;
+            font-size: 1.2rem;
+            color: #8b4513;
+        }
+        .decorative-tape {
+            position: absolute;
+            top: -5px; left: 50%;
+            transform: translateX(-50%);
+            width: 80px; height: 25px;
+            background: linear-gradient(45deg, #d4c4a8, #e8dcc0);
+            opacity: 0.7;
+            border-radius: 2px;
+        }
+
+        .photo-frame:nth-child(1) { animation-delay: 0.1s; }
+        .photo-frame:nth-child(2) { animation-delay: 0.2s; }
+        .photo-frame:nth-child(3) { animation-delay: 0.3s; }
+        .photo-frame:nth-child(4) { animation-delay: 0.4s; }
+        .photo-frame:nth-child(5) { animation-delay: 0.5s; }
+        .photo-frame:nth-child(6) { animation-delay: 0.6s; }
+
+        .love-message {
+            background: rgba(250, 248, 243, 0.9);
+            padding: 40px;
+            margin: 50px auto;
+            max-width: 800px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(139, 69, 19, 0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #d4c4a8;
+        }
+        .love-message::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(212,196,168,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer {
+            0%   { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%)  translateY(100%)  rotate(45deg); }
+        }
+        .love-text {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #654321;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .flower {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.6;
+            animation: sway 4s ease-in-out infinite;
+        }
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50%       { transform: rotate(5deg); }
+        }
+
+        .center-deco {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            pointer-events: none;
+        }
+
+        .deco-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 220px;
+        }
+        .deco-line-bar {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(139,69,19,0.5), transparent);
+        }
+        .deco-line-diamond {
+            width: 6px; height: 6px;
+            background: rgba(139,69,19,0.5);
+            transform: rotate(45deg);
+            flex-shrink: 0;
+        }
+
+        .deco-date {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.72rem;
+            color: rgba(139,69,19,0.7);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-style: italic;
+        }
+
+        .deco-quote {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.35rem;
+            color: rgba(107,39,55,0.82);
+            text-align: center;
+            line-height: 1.5;
+            max-width: 240px;
+            text-shadow: 0 1px 6px rgba(255,255,255,0.6);
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 5;
+            animation: drift linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes drift {
+            0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+            5%   { opacity: 0.7; }
+            95%  { opacity: 0.5; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .twinkle {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255,240,220,0.9);
+            pointer-events: none;
+            z-index: 2;
+            animation: twinkle ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); }
+            50%       { opacity: 0.9; transform: scale(1.2); }
+        }
+
+        @media (max-width: 1100px) {
+            .top-image { width: 420px; }
+        }
+
+        @media (max-width: 768px) {
+            .top-image {
+                position: relative;
+                top: auto; left: auto;
+                width: 100%; max-width: 100%;
+                display: block;
+            }
+            .valentine-title {
+                position: relative;
+                top: auto; left: auto;
+                transform: none;
+                text-align: center;
+                padding: 20px 10px 10px;
+            }
+            .main-title  { font-size: 2rem; }
+            .subtitle    { font-size: 1.1rem; }
+            .container   { padding-top: 20px; }
+            .collage-container { grid-template-columns: 1fr; gap: 20px; padding: 10px; }
+            .love-message      { margin: 30px 20px; padding: 30px 20px; }
+            .center-deco       { display: none; }
+            .book-fixed-wrap {
+                right: auto !important;
+                top: auto !important;
+                transform: none !important;
+                bottom: 20px !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: min(320px, 84vw) !important;
+                height: min(220px, 60vw) !important;
+            }
+        }
+
+        .book-fixed-wrap {
+            position: fixed;
+            right: 60px;
+            top: 50%;
+            transform: translateY(-50%) rotate(12deg);
+            z-index: 100;
+            width: 420px;
+            height: 290px;
+            perspective: 1800px;
+            cursor: pointer;
+            transition: transform 0.4s ease;
+        }
+
+        .book-fixed-wrap:hover,
+        .book-fixed-wrap.open {
+            transform: translateY(-50%) rotate(0deg);
+        }
+
+        .book-hint {
+            position: absolute;
+            bottom: -28px; left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 0.75rem;
+            color: rgba(139, 69, 19, 0.8);
+            white-space: nowrap;
+            letter-spacing: 1px;
+            animation: hintPulse 2.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes hintPulse {
+            0%, 100% { opacity: 0.35; }
+            50%       { opacity: 1; }
+        }
+
+        .book-3d {
+            width: 100%; height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .book-3d-back {
+            position: absolute;
+            inset: 0;
+            border-radius: 3px 14px 14px 3px;
+            box-shadow: 0 18px 50px rgba(0,0,0,0.45), 0 4px 12px rgba(0,0,0,0.3);
+            transform: translateZ(-6px);
+            overflow: hidden;
+        }
+        .book-3d-back img {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            object-fit: cover; object-position: center;
+            display: block;
+        }
+        .book-3d-back::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: rgba(20, 5, 10, 0.4);
+        }
+
+        .book-3d-spine {
+            position: absolute;
+            left: 0; top: 0;
+            width: 30px; height: 100%;
+            border-radius: 3px 0 0 3px;
+            box-shadow: inset -2px 0 6px rgba(0,0,0,0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            overflow: hidden;
+        }
+        .book-3d-spine img {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            object-fit: cover; object-position: center;
+            display: block;
+        }
+        .book-3d-spine::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: rgba(20, 5, 10, 0.45);
+        }
+        .book-3d-spine span {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.65rem;
+            color: rgba(255, 240, 230, 0.85);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative; z-index: 1;
+        }
+
+        .book-3d-pages {
+            position: absolute;
+            left: 30px; top: 2px; right: 2px; bottom: 2px;
+            background: #fdf6ee;
+            border-radius: 0 12px 12px 0;
+            transform: translateZ(-3px);
+            overflow: hidden;
+            z-index: 3;
+        }
+        .book-3d-pages::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: repeating-linear-gradient(
+                transparent, transparent 24px,
+                rgba(180,140,120,0.18) 24px, rgba(180,140,120,0.18) 25px
+            );
+        }
+        .book-3d-pages::after {
+            content: '';
+            position: absolute;
+            left: 30px; top: 0; bottom: 0;
+            width: 1px;
+            background: rgba(196,104,122,0.22);
+        }
+
+        .book-3d-letter {
+            position: absolute; inset: 0;
+            padding: 22px 22px 22px 46px;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.45s ease 0.55s;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(196,104,122,0.25) transparent;
+        }
+        .book-fixed-wrap:hover .book-3d-letter,
+        .book-fixed-wrap.open  .book-3d-letter { opacity: 1; }
+
+        .letter-date {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.75rem; color: #c4687a;
+            letter-spacing: 1.5px; font-style: italic;
+            margin-bottom: 7px;
+        }
+        .letter-greeting {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem; color: #6b2737;
+            margin-bottom: 10px;
+        }
+        .letter-body {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.92rem; line-height: 1.82;
+            color: #3d1f2a; font-weight: 300;
+        }
+        .letter-body p { margin-bottom: 7px; }
+        .letter-closing {
+            margin-top: 10px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.1rem; color: #6b2737;
+        }
+        .letter-sig {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.25rem; color: #c4687a;
+            margin-top: 2px;
+        }
+
+        .book-3d-front {
+            position: absolute;
+            left: 30px; top: 0; right: 0; height: 100%;
+            border-radius: 0 14px 14px 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1.000);
+            box-shadow: 4px 0 20px rgba(0,0,0,0.45), inset 0 0 30px rgba(0,0,0,0.15);
+            z-index: 5;
+        }
+        .book-fixed-wrap:hover .book-3d-front,
+        .book-fixed-wrap.open  .book-3d-front { transform: rotateY(-158deg); }
+
+        .cover-front-face {
+            position: absolute; inset: 0;
+            border-radius: 0 14px 14px 0;
+            overflow: hidden;
+            backface-visibility: hidden;
+        }
+        .cover-photo {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            object-fit: cover; object-position: center;
+            display: block;
+        }
+        .cover-front-face::after {
+            content: '';
+            position: absolute; inset: 10px;
+            border: 1px solid rgba(212,196,168,0.45);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .cover-back-face {
+            position: absolute; inset: 0;
+            border-radius: 0 14px 14px 0;
+            transform: rotateY(180deg);
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .cover-back-face img {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            object-fit: cover; object-position: center;
+            display: block;
+        }
+        .cover-back-face::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: rgba(20, 5, 10, 0.4);
+            z-index: 1;
+        }
+        .cover-back-face::after {
+            content: '';
+            position: absolute; inset: 10px;
+            border: 1px solid rgba(212,196,168,0.25);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+        .cover-back-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic; font-size: 0.6rem;
+            color: rgba(255,240,230,0.6);
+            letter-spacing: 2px; text-transform: uppercase;
+            position: relative; z-index: 2;
+        }
+
+        .cover-face {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 9px; padding: 16px;
+            z-index: 2;
+        }
+        .cover-line {
+            width: 55%; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,196,168,0.6), transparent);
+        }
+        .cover-main-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.6rem; color: #8b4513;
+            text-align: center; line-height: 1.3;
+            text-shadow: 0 1px 10px rgba(0,0,0,0.7), 0 0 30px rgba(0,0,0,0.4);
+        }
+        .cover-sub-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.72rem;
+            color: rgba(232,200,180,0.85);
+            letter-spacing: 3px; text-transform: uppercase;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+        }
+        .cover-corner {
+            position: absolute;
+            width: 16px; height: 16px;
+            border-color: rgba(212,196,168,0.45);
+            border-style: solid;
+        }
+        .cover-corner.tl { top: 12px;    left: 12px;  border-width: 1px 0 0 1px; }
+        .cover-corner.tr { top: 12px;    right: 12px; border-width: 1px 1px 0 0; }
+        .cover-corner.bl { bottom: 12px; left: 12px;  border-width: 0 0 1px 1px; }
+        .cover-corner.br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+    </style>
+</head>
+<body>
+
+    <!-- ══════════════════════════════════
+         PIN LOCK OVERLAY
+         ══════════════════════════════════ -->
+    <div id="pin-overlay">
+        <div class="pin-modal">
+            <div class="pin-modal-bg"></div>
+            <div class="pin-modal-inner">
+
+                <div class="pin-left">
+                    <div class="pin-header">
+                        <div class="pin-title">Enter The Special PIN</div>
+                        <div class="pin-subtitle">for my love only</div>
+                    </div>
+
+                    <div class="pin-divider">
+                        <div class="pin-divider-bar"></div>
+                        <div class="pin-divider-dot"></div>
+                        <div class="pin-divider-bar"></div>
+                    </div>
+
+                    <div class="pin-dots" id="pin-dots">
+                        <div class="pin-dot" id="d0"></div>
+                        <div class="pin-dot" id="d1"></div>
+                        <div class="pin-dot" id="d2"></div>
+                        <div class="pin-dot" id="d3"></div>
+                        <div class="pin-dot" id="d4"></div>
+                        <div class="pin-dot" id="d5"></div>
+                    </div>
+
+                    <div class="pin-error-msg" id="pin-error"></div>
+                </div>
+
+                <div class="pin-right">
+                    <div class="pin-numpad" id="pin-numpad">
+                        <button class="pin-key" data-val="1">1</button>
+                        <button class="pin-key" data-val="2">2</button>
+                        <button class="pin-key" data-val="3">3</button>
+                        <button class="pin-key" data-val="4">4</button>
+                        <button class="pin-key" data-val="5">5</button>
+                        <button class="pin-key" data-val="6">6</button>
+                        <button class="pin-key" data-val="7">7</button>
+                        <button class="pin-key" data-val="8">8</button>
+                        <button class="pin-key" data-val="9">9</button>
+                        <button class="pin-key empty-key" aria-hidden="true"></button>
+                        <button class="pin-key zero-key" data-val="0">0</button>
+                        <button class="pin-key delete-key" id="del-key" aria-label="Delete">⌫</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-hearts">
+        <span class="floating-heart" style="top: 15%; left: 10%; font-size: 25px; animation-delay: 0s;">✨</span>
+        <span class="floating-heart" style="top: 25%; left: 85%; font-size: 20px; animation-delay: 2s;">💫</span>
+        <span class="floating-heart" style="top: 65%; left: 15%; font-size: 22px; animation-delay: 4s;">✨</span>
+        <span class="floating-heart" style="top: 75%; left: 75%; font-size: 18px; animation-delay: 6s;">💫</span>
+        <span class="floating-heart" style="top: 45%; left: 5%;  font-size: 24px; animation-delay: 1s;">✨</span>
+        <span class="floating-heart" style="top: 55%; left: 90%; font-size: 21px; animation-delay: 3s;">💫</span>
+    </div>
+
+    <img src="pic1.png" alt="Valentine photo" class="top-image">
+
+    <div class="valentine-title">
+        <h1 class="main-title">Happy Valentine's Day</h1>
+        <p class="subtitle">and Happy Monthsary</p>
+    </div>
+
+    <div class="center-deco">
+        <div class="deco-date">February 14, 2026</div>
+        <div class="deco-line">
+            <div class="deco-line-bar"></div>
+            <div class="deco-line-diamond"></div>
+            <div class="deco-line-bar"></div>
+        </div>
+        <div class="deco-quote">
+            Every moment with you<br>is my favourite memory
+        </div>
+        <div class="deco-line">
+            <div class="deco-line-bar"></div>
+            <div class="deco-line-diamond"></div>
+            <div class="deco-line-bar"></div>
+        </div>
+    </div>
+
+    <div class="book-fixed-wrap" id="book" role="button" tabindex="0" aria-label="Open letter">
+
+        <span class="book-hint">Hover to open the letter</span>
+
+        <div class="book-3d">
+
+            <div class="book-3d-back"><img src="background.png" alt="back cover"></div>
+
+            <div class="book-3d-pages">
+                <div class="book-3d-letter">
+                    <div class="letter-date">February 14, 2026</div>
+                    <div class="letter-greeting">My dearest Ava,</div>
+                    <div class="letter-body">
+                        <p>hi love ang saya ko talaga pag kasama kita. Hindi ko ma-explain nang maayos pero iba yung feeling eh. Parang ang gaan ng lahat pag andyan ka, kahit simpleng moments lang.</p>
+                        <p>super nawawala yung stress ko. Kahit pagod ako or may iniisip, biglang okay na ulit. Parang ikaw yung comfort ko, yung pahinga ko sa lahat.</p>
+                        <p>gusto ko lang sabihin na palaging mag iingat, palaging alagaan ang sarili and akin na sahod mo so yun sorry kung minsan pasaway ako or lagi tayong nag aaway pero kahit ganon mahal na mahal kita</p>
+                        <p>at tanggap kita kung ano ka at kung sino ka tandaan mo yan mahal na mahal kita sobrang ganda kong asawa iloveyouuuussosososmuvhh mwapsughhhh</p>
+                    </div>
+                    <div class="letter-closing">Always and forever yours,</div>
+                    <div class="letter-sig">With endless love</div>
+                </div>
+            </div>
+
+            <div class="book-3d-spine">
+                <img src="background.png" alt="spine">
+                <span>Ava &nbsp; Valentine</span>
+            </div>
+
+            <div class="book-3d-front">
+                <div class="cover-front-face">
+                    <img src="bookbackground.png" alt="cover" class="cover-photo">
+                    <div class="cover-corner tl"></div>
+                    <div class="cover-corner tr"></div>
+                    <div class="cover-corner bl"></div>
+                    <div class="cover-corner br"></div>
+                    <div class="cover-face">
+                        <div class="cover-line"></div>
+                        <div class="cover-sub-text">Valentine's Day</div>
+                        <div class="cover-line"></div>
+                    </div>
+                </div>
+                <div class="cover-back-face">
+                    <img src="bookbackground2.png" alt="inner cover">
+                    <span class="cover-back-label">With love</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="container"></div>
+
+    <script>
+        // ── PIN LOGIC ──
+        const CORRECT = '121724';
+        let entered = '';
+
+        const overlay  = document.getElementById('pin-overlay');
+        const dots     = Array.from(document.querySelectorAll('.pin-dot'));
+        const errorMsg = document.getElementById('pin-error');
+        const numpad   = document.getElementById('pin-numpad');
+        const delKey   = document.getElementById('del-key');
+
+        function updateDots() {
+            dots.forEach((d, i) => {
+                d.classList.remove('error');
+                d.classList.toggle('filled', i < entered.length);
+            });
+        }
+
+        function showError(msg) {
+            dots.forEach(d => { d.classList.add('error'); d.classList.remove('filled'); });
+            errorMsg.textContent = msg;
+            setTimeout(() => {
+                dots.forEach(d => d.classList.remove('error'));
+                errorMsg.textContent = '';
+                entered = '';
+                updateDots();
+            }, 900);
+        }
+
+        function unlock() {
+            errorMsg.style.color = 'rgba(180,240,180,0.9)';
+            errorMsg.textContent = 'Welcome, my love ♡';
+            setTimeout(() => {
+                overlay.classList.add('fade-out');
+                overlay.addEventListener('animationend', () => overlay.remove(), { once: true });
+            }, 700);
+        }
+
+        function handleInput(val) {
+            if (entered.length >= 6) return;
+            entered += val;
+            updateDots();
+
+            if (entered.length === 6) {
+                if (entered === CORRECT) {
+                    setTimeout(unlock, 200);
+                } else {
+                    setTimeout(() => showError('Wrong PIN, try again ♡'), 200);
+                }
+            }
+        }
+
+        function handleDelete() {
+            if (entered.length > 0) {
+                entered = entered.slice(0, -1);
+                updateDots();
+                errorMsg.textContent = '';
+            }
+        }
+
+        // Click on number keys
+        numpad.addEventListener('click', (e) => {
+            const key = e.target.closest('.pin-key');
+            if (!key || key.classList.contains('empty-key') || key.classList.contains('delete-key')) return;
+            
+            // Ripple effect
+            key.classList.remove('ripple');
+            void key.offsetWidth;
+            key.classList.add('ripple');
+            setTimeout(() => key.classList.remove('ripple'), 400);
+
+            // Press visual
+            key.classList.add('pressed');
+            setTimeout(() => key.classList.remove('pressed'), 150);
+
+            handleInput(key.dataset.val);
+        });
+
+        // Delete button
+        delKey.addEventListener('click', (e) => {
+            e.stopPropagation();
+            delKey.classList.add('pressed');
+            setTimeout(() => delKey.classList.remove('pressed'), 150);
+            handleDelete();
+        });
+
+        // Block typing on keyboard (no typing allowed)
+        document.addEventListener('keydown', (e) => {
+            // Only allow if overlay still exists
+            if (!document.getElementById('pin-overlay')) return;
+            e.preventDefault();
+        });
+
+        // ── BOOK TOGGLE ──
+        const book = document.getElementById('book');
+        book.addEventListener('click', () => {
+            if (window.matchMedia('(hover: none)').matches) {
+                book.classList.toggle('open');
+            }
+        });
+        book.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                book.classList.toggle('open');
+            }
+        });
+
+        // ── TWINKLING STARS ──
+        const body = document.body;
+        for (let i = 0; i < 18; i++) {
+            const star = document.createElement('div');
+            star.className = 'twinkle';
+            const size = 2 + Math.random() * 3;
+            star.style.cssText = `
+                width: ${size}px;
+                height: ${size}px;
+                left: ${Math.random() * 100}vw;
+                top: ${Math.random() * 100}vh;
+                animation-duration: ${2 + Math.random() * 4}s;
+                animation-delay: ${Math.random() * 4}s;
+            `;
+            body.appendChild(star);
+        }
+
+        // ── DRIFTING PARTICLES ──
+        const particleChars = ['*', '+', 'x', 'o'];
+        for (let i = 0; i < 14; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = 4 + Math.random() * 6;
+            p.style.cssText = `
+                left: ${Math.random() * 100}vw;
+                font-size: ${size}px;
+                color: rgba(139,69,19,${0.2 + Math.random() * 0.3});
+                animation-duration: ${12 + Math.random() * 10}s;
+                animation-delay: ${Math.random() * 12}s;
+            `;
+            p.textContent = particleChars[Math.floor(Math.random() * particleChars.length)];
+            body.appendChild(p);
+        }
+    </script>
+
+</body>
+</html>
